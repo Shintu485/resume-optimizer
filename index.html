@@ -1,0 +1,258 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resume Optimizer</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f2f5fc;
+    color: #222;
+}
+
+header {
+    background: #172554;
+    color: white;
+    padding: 22px;
+    text-align: center;
+}
+
+header h1 {
+    margin-bottom: 8px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 20px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 22px;
+    box-shadow: 0 3px 12px #00000010;
+}
+
+h2 {
+    color: #172554;
+    margin-bottom: 15px;
+}
+
+textarea {
+    width: 100%;
+    height: 180px;
+    padding: 14px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    resize: vertical;
+    font-size: 15px;
+    margin-top: 10px;
+}
+
+button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 14px 25px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 16px;
+    margin-top: 15px;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+.result {
+    display: none;
+}
+
+.score {
+    font-size: 42px;
+    color: #2563eb;
+    font-weight: bold;
+    margin: 15px 0;
+}
+
+.keyword {
+    display: inline-block;
+    background: #fee2e2;
+    color: #991b1b;
+    padding: 8px 12px;
+    margin: 5px;
+    border-radius: 5px;
+}
+
+.suggestion {
+    background: #eff6ff;
+    padding: 12px;
+    margin: 10px 0;
+    border-left: 4px solid #2563eb;
+    border-radius: 5px;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    background: #172554;
+    color: white;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Resume Optimizer</h1>
+    <p>Optimize Your Resume According to Job Description</p>
+</header>
+
+<div class="container">
+
+    <div class="card">
+        <h2>Enter Your Resume</h2>
+        <textarea id="resume"
+        placeholder="Paste your resume text here..."></textarea>
+    </div>
+
+    <div class="card">
+        <h2>Enter Job Description</h2>
+        <textarea id="job"
+        placeholder="Paste the job description here..."></textarea>
+
+        <button onclick="analyzeResume()">
+            Analyze My Resume
+        </button>
+    </div>
+
+    <div class="card result" id="result">
+
+        <h2>Resume Analysis Result</h2>
+
+        <div class="score" id="score">0%</div>
+
+        <p>Keyword Matching Score</p>
+
+        <br>
+
+        <h3>Missing Keywords</h3>
+        <div id="missing"></div>
+
+        <br>
+
+        <h3>Improvement Suggestions</h3>
+        <div id="suggestions"></div>
+
+    </div>
+
+</div>
+
+<footer>
+    <p>Resume Optimizer | Developed Using HTML, CSS & JavaScript</p>
+</footer>
+
+<script>
+
+function analyzeResume() {
+
+    let resume = document.getElementById("resume")
+    .value.toLowerCase();
+
+    let job = document.getElementById("job")
+    .value.toLowerCase();
+
+    if(resume.trim() === "" || job.trim() === "") {
+        alert("Please enter both Resume and Job Description!");
+        return;
+    }
+
+    let stopWords = [
+        "the","and","for","with","you","your",
+        "are","our","this","that","will","have",
+        "has","from","was","were","can","all",
+        "job","role","work","about","their",
+        "they","who","what","when","where",
+        "into","using","able","should","must"
+    ];
+
+    let words = job.match(/\b[a-z][a-z0-9+#.-]{2,}\b/g) || [];
+
+    let keywords = [...new Set(words.filter(
+        word => !stopWords.includes(word)
+    ))];
+
+    let matched = keywords.filter(
+        word => resume.includes(word)
+    );
+
+    let missing = keywords.filter(
+        word => !resume.includes(word)
+    );
+
+    let score = keywords.length
+        ? Math.round((matched.length / keywords.length) * 100)
+        : 0;
+
+    document.getElementById("score").innerText =
+        score + "%";
+
+    let missingBox = document.getElementById("missing");
+
+    missingBox.innerHTML = "";
+
+    if(missing.length === 0) {
+        missingBox.innerHTML =
+        "<p>Great! No missing keywords found.</p>";
+    } else {
+        missing.slice(0,30).forEach(word => {
+            let span = document.createElement("span");
+            span.className = "keyword";
+            span.innerText = word;
+            missingBox.appendChild(span);
+        });
+    }
+
+    let suggestions = [
+        "Include relevant missing skills in your resume if you genuinely have them.",
+        "Add measurable achievements wherever possible.",
+        "Use clear headings such as Education, Skills and Experience.",
+        "Customize your resume according to the job description.",
+        "Keep your resume simple and easy to read."
+    ];
+
+    let suggestionBox =
+    document.getElementById("suggestions");
+
+    suggestionBox.innerHTML = "";
+
+    suggestions.forEach(item => {
+        let div = document.createElement("div");
+        div.className = "suggestion";
+        div.innerText = item;
+        suggestionBox.appendChild(div);
+    });
+
+    document.getElementById("result").style.display =
+    "block";
+
+    document.getElementById("result")
+    .scrollIntoView({behavior:"smooth"});
+
+}
+
+</script>
+
+</body>
+</html>
